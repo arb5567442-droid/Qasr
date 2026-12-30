@@ -1,0 +1,20 @@
+{
+  "name": "ریشه خاندان بلیده‌ای",
+  "short_name": "ریشه خاندان",
+  "description": "شجره‌نامه و آرشیو خاندان بلیده‌ای",
+  "start_url": "/Qasr/",
+  "scope": "/Qasr/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#173b32",
+  "lang": "fa",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "/Qasr/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
