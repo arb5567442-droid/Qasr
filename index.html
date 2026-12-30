@@ -4,7 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#17365d">
+<meta name="theme-color" content="#17365d"> 
+ <link rel="manifest" href="/Qasr/manifest.webmanifest">
+<link rel="icon" href="/Qasr/icon.svg" type="image/svg+xml">
 <title>ریشه خاندان بلیده‌ای</title>
 <style>
 body{font-family:tahoma,Arial;background:#f1f4f8;color:#24344d;margin:0}
@@ -169,6 +171,14 @@ $("restore").addEventListener("change",async e=>{
  }catch{alert("فایل پشتیبان معتبر نیست.");}
 });
 render();
+</script> 
+ <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/Qasr/sw.js")
+      .catch(error => console.error(error));
+  });
+}
 </script>
 </body>
 </html>
