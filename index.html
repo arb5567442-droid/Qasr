@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17365d">
+<title>ریشه خاندان بلیده‌ای</title>
+<style>
+body{font-family:tahoma,Arial;background:#f1f4f8;color:#24344d;margin:0}
+header{background:#17365d;color:white;text-align:center;padding:22px}
+main{max-width:850px;margin:20px auto;padding:15px}
+.card{background:white;border-radius:12px;padding:18px;margin-bottom:16px;box-shadow:0 2px 8px #0001}
+input,select,button{font:inherit;padding:11px;margin:5px 0;border:1px solid #ccd3df;border-radius:7px;width:100%;box-sizing:border-box}
+button{background:#176b45;color:white;border:0;cursor:pointer}
+.secondary{background:#31577e}
+.member{border:1px solid #dce2eb;border-radius:9px;padding:12px;margin:8px 0;background:#fff}
+small{color:#64748b}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions button{flex:1}
+</style>
+</head>
+<body>
+<header>
+<h2>🌳 ریشه خاندان بلیده‌ای</h2>
+<p>سامانه ثبت و نگهداری شجره‌نامه خانوادگی</p>
+</header>
+<main>
+<section class="card">
+<h3>داشبورد</h3>
+<p>تعداد اعضای ثبت‌شده: <b id="count">۰</b></p>
+<p>اطلاعات در همین مرورگر ذخیره می‌شود.</p>
+</section>
+
+<section class="card">
+<h3>ثبت عضو جدید</h3>
+<form id="personForm">
+<input id="name" placeholder="نام و نام خانوادگی" required>
+<input id="father" placeholder="شناسه پدر (در صورت مشخص بودن)">
+<input id="mother" placeholder="شناسه مادر (در صورت مشخص بودن)">
+<select id="fatherStatus">
+<option>اطلاعات ثبت شده</option>
+<option>فعلاً مشخص نیست</option>
+<option>هویت مشخص است؛ ثبت نشده</option>
+<option>نامعلوم</option>
+</select>
+<select id="motherStatus">
+<option>اطلاعات ثبت شده</option>
+<option>فعلاً مشخص نیست</option>
+<option>هویت مشخص است؛ ثبت نشده</option>
+<option>نامعلوم</option>
+</select>
+<select id="gender">
+<option value="نامشخص">جنسیت نامشخص</option>
+<option value="مرد">مرد</option>
+<option value="زن">زن</option>
+</select>
+<select id="marital">
+<option>نامشخص</option>
+<option>مجرد</option>
+<option>متأهل</option>
+<option>مطلقه/مطلق</option>
+<option>بیوه</option>
+</select>
+<input id="birth" placeholder="تاریخ تولد (اختیاری)">
+<button type="submit">ثبت عضو</button>
+</form>
+</section>
+
+<section class="card">
+<h3>فهرست اعضا</h3>
+<input id="search" placeholder="جستجو با نام یا شناسه">
+<div id="people"></div>
+</section>
+
+<section class="card">
+<h3>پشتیبان‌گیری و بازیابی</h3>
+<div class="actions">
+<button class="secondary" onclick="backup()">دریافت نسخه پشتیبان</button>
+<button class="secondary" onclick="document.getElementById('restore').click()">بازیابی نسخه پشتیبان</button>
+</div>
+<input type="file" id="restore" accept=".json" hidden>
+</section>
+</main>
+<script>
+const KEY="rishe-khandan-belidei-new-v1";
+let people=JSON.parse(localStorage.getItem(KEY)||"[]");
+const $=id=>document.getElementById(id);
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(people));
+ render();
+}
+function generation(parentId){
+ if(!parentId)return 1;
+ const p=people.find(x=>x.id===parentId);
+ return p?(p.generation+1):1;
+}
+function makeId(gen){
+ const letters=["","A","B","C","D","E","F","G","H","I","J"];
+ const prefix=letters[Math.min(gen,10)]||"Z";
+ let n=1;
+ while(people.some(p=>p.id===prefix+n))n++;
+ return prefix+n;
+}
+$("personForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const father=$("father").value.trim();
+ const mother=$("mother").value.trim();
+ const parent=people.find(p=>p.id===father);
+ const gen=parent?parent.generation+1:1;
+ const person={
+ id:makeId(gen),name:$("name").value.trim(),
+ father,mother,generation:gen,
+ fatherStatus:$("fatherStatus").value,
+ motherStatus:$("motherStatus").value,
+ gender:$("gender").value,
+ marital:$("marital").value,
+ birth:$("birth").value.trim()
+ };
+ people.push(person);
+ save();
+ e.target.reset();
+ alert("عضو با شناسه "+person.id+" ثبت شد.");
+});
+function render(){
+ $("count").textContent=people.length;
+ const q=$("search").value.trim().toLowerCase();
+ $("people").innerHTML="";
+ people.filter(p=>(p.name+" "+p.id).toLowerCase().includes(q))
+ .forEach(p=>{
+  const div=document.createElement("div");
+  div.className="member";
+  const title=document.createElement("b");
+  title.textContent=p.id+" ـ "+p.name;
+  const info=document.createElement("p");
+  info.textContent="نسل "+p.generation+" | "+p.gender+" | وضعیت تأهل: "+p.marital;
+  const edit=document.createElement("button");
+  edit.textContent="ویرایش اطلاعات";
+  edit.className="secondary";
+  edit.onclick=()=>editPerson(p.id);
+  div.append(title,info,edit);
+  $("people").append(div);
+ });
+}
+function editPerson(id){
+ const p=people.find(x=>x.id===id);
+ const name=prompt("نام عضو:",p.name);
+ if(name===null)return;
+ p.name=name.trim();
+ save();
+}
+$("search").addEventListener("input",render);
+function backup(){
+ const blob=new Blob([JSON.stringify(people,null,2)],{type:"application/json"});
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download="rishe-khandan-belidei-backup.json";
+ a.click();
+ URL.revokeObjectURL(a.href);
+}
+$("restore").addEventListener("change",async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  const data=JSON.parse(await file.text());
+  if(!Array.isArray(data))throw Error();
+  if(confirm("اطلاعات فعلی جایگزین شوند؟")){
+   people=data;save();alert("بازیابی انجام شد.");
+  }
+ }catch{alert("فایل پشتیبان معتبر نیست.");}
+});
+render();
+</script>
+</body>
+</html>
