@@ -245,6 +245,66 @@ function loadState(){
 }
 
 let state=loadState();
+
+if((state.schemaVersion||0)<3 && state.people.length){
+ const oldPeople=state.people;
+ const rebuilt=blankState();
+ const idMap=new Map();
+ const pending=[...oldPeople];
+
+ function addPerson(p){
+  const father=oldPeople.find(x=>x.id===p.father);
+  let code,gen;
+
+  if(father && idMap.has(father.id)){
+   const fp=rebuilt.people.find(x=>x.id===idMap.get(father.id));
+   code=fp.branchCode;
+   gen=fp.generation+1;
+  }else{
+   rebuilt.counters.branch++;
+   code=branchCode(rebuilt.counters.branch);
+   gen=1;
+   rebuilt.branches.push({
+    id:"branch-"+rebuilt.counters.branch,
+    code
+   });
+  }
+
+  const id=nextIdIn(rebuilt,code,gen);
+  idMap.set(p.id,id);
+
+  rebuilt.people.push({
+   ...p,
+   id,
+   legacyId:p.legacyId||p.id,
+   father:p.father||"",
+   mother:p.mother||"",
+   branchCode:code,
+   generation:gen,
+   spouses:Array.isArray(p.spouses)?p.spouses:[]
+  });
+ }
+
+ while(pending.length){
+  const index=pending.findIndex(p=>
+   !p.father ||
+   idMap.has(p.father) ||
+   !oldPeople.some(x=>x.id===p.father)
+  );
+
+  const p=pending.splice(index<0?0:index,1)[0];
+  addPerson(p);
+ }
+
+ for(const p of rebuilt.people){
+  p.father=idMap.get(p.father)||"";
+  p.mother=idMap.get(p.mother)||"";
+ }
+
+ rebuilt.schemaVersion=3;
+ state=rebuilt;
+ localStorage.setItem(KEY,JSON.stringify(state));
+}
 let people=state.people;
 
 function save(){
