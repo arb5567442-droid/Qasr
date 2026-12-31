@@ -26,9 +26,11 @@ nav button{display:block;width:100%;text-align:right;background:transparent;colo
 .tree-connector{height:22px;border-right:2px solid #91a1b6;margin:auto;width:1px}.tree-connector.marriage{height:0;width:30px;border:0;border-top:2px dashed #9874b5;margin:0 4px}.tree-pair{display:flex;align-items:center;justify-content:center;gap:0}.tree-kids{display:flex;justify-content:center;align-items:flex-start;gap:14px;border-top:2px solid #91a1b6;padding:14px 8px 0;margin-top:0}.tree-kid{position:relative;padding-top:12px}.tree-kid:before{content:"";position:absolute;top:0;right:50%;height:12px;border-right:2px solid #91a1b6}.tree-family{display:flex;flex-direction:column;align-items:center;min-width:170px}.tree-family-group{display:flex;gap:22px;align-items:flex-start;justify-content:center;flex-wrap:wrap}.tree-family-title{font-size:11px;color:#7a668f;margin:3px 0}.tree-subtitle{font-weight:bold;color:var(--navy);margin:14px 0 5px}.tree-branch{display:flex;align-items:center;gap:10px}.tree-horizontal-layout{display:flex;flex-direction:row;align-items:flex-start;gap:22px}.tree-horizontal-layout .tree-level-col{display:flex;flex-direction:column;gap:10px;align-items:center}.tree-radial-layout{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;max-width:900px;margin:auto}.tree-zoom-label{font-size:11px;color:var(--muted);margin:4px 0}.tree-detail{background:#fff;border:1px solid var(--line);border-radius:11px;padding:12px;margin-top:12px}.modal-backdrop{position:fixed;inset:0;background:#10233dcc;display:none;align-items:center;justify-content:center;padding:16px;z-index:1000}.modal-backdrop.show{display:flex}.modal{background:#fff;width:min(100%,520px);max-height:90vh;overflow:auto;border-radius:16px;padding:18px;box-shadow:0 20px 60px #0004}.modal h3{margin:0 0 8px;color:var(--navy)}.modal .field{margin:10px 0}.modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 @media(max-width:700px){.wrap{display:block;margin:10px auto}.wrap nav{display:flex;overflow:auto;gap:4px;margin-bottom:10px;white-space:nowrap}.wrap nav button{width:auto;flex:none;font-size:12px}.grid,.tree-tools{grid-template-columns:1fr}header{padding:13px}.stats{gap:6px}.stat{padding:9px}.stat b{font-size:20px}.tree-row{gap:8px}.tree-node{min-width:118px;padding:7px}.tree-kids{gap:6px}}
 @media print{header,nav,.no-print,.btns,.head button{display:none!important}body{background:white}.wrap{display:block;max-width:none;margin:0;padding:0}.card,.member{box-shadow:none;break-inside:avoid}.page{display:none!important}#printArea{display:block!important}#tree.page{display:block!important}.tree-stage{overflow:visible;border:0;background:white}.tree-canvas{transform:none!important}.tree-node{box-shadow:none}}
+.global-page-nav{max-width:1120px;margin:10px auto 0;padding:0 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.global-page-nav button{padding:7px 12px}.global-page-nav button:disabled{opacity:.42;cursor:not-allowed}.global-page-nav span{font-size:11px;color:var(--muted);margin-right:auto}@media(max-width:700px){.global-page-nav{margin-top:8px}.global-page-nav button{font-size:11px;padding:7px 9px}}
 </style></head>
 <body>
 <header><div><h1>🌳 ریشه خاندان بلیده‌ای</h1><p>سامانه ثبت و نگهداری شجره‌نامه خانوادگی</p></div><button class="no-print" onclick="backup()">دریافت پشتیبان</button></header>
+<div id="globalPageNav" class="global-page-nav no-print" aria-label="ناوبری صفحات"><button type="button" id="pageBack" class="soft" onclick="goPageBack()" disabled>← صفحه قبلی</button><button type="button" id="pageForward" class="soft" onclick="goPageForward()" disabled>صفحه بعدی →</button><button type="button" class="soft" onclick="goPageHome()">⌂ بازگشت به داشبورد</button><span id="pageNavLabel">داشبورد</span></div>
 <div class="wrap">
 <nav class="no-print">
 <button class="active" data-page="home" onclick="page('home')">▦ داشبورد</button>
@@ -240,6 +242,29 @@ node=function(p,kind=""){
  return p.id&&p.id!=="ثبت مستقل"?s.replace('class="tree-node','data-person-id="'+esc(p.id)+'" class="tree-node'):s;
 };
 $("treeOutput").addEventListener("click",e=>{const el=e.target.closest("[data-person-id]");if(el)openTree(el.dataset.personId);});
+
+// ناوبری سراسری صفحات: برگشت/جلو برای همه میان‌برهای داخل برنامه
+const appPageNames={home:"داشبورد",people:"فهرست اعضا",form:"ثبت/ویرایش عضو",tree:"نمودار شجره",marriages:"ازدواج‌ها",backup:"پشتیبان و بازیابی",archive:"آرشیو تغییرات",printArea:"پرونده و چاپ"};
+const originalPageNavigation=page;
+let pageTrail=["home"],pageTrailIndex=0,navigationReady=false;
+function updatePageNavigation(){
+ const back=$("pageBack"),forward=$("pageForward"),label=$("pageNavLabel");
+ if(back)back.disabled=pageTrailIndex<=0;
+ if(forward)forward.disabled=pageTrailIndex>=pageTrail.length-1;
+ if(label)label.textContent="صفحه فعلی: "+(appPageNames[pageTrail[pageTrailIndex]]||pageTrail[pageTrailIndex]);
+}
+page=function(id){
+ if(!$(id))return;
+ if(!navigationReady){navigationReady=true;pageTrail=[document.querySelector(".page.active")?.id||"home"];pageTrailIndex=0;}
+ if(pageTrail[pageTrailIndex]!==id){pageTrail=pageTrail.slice(0,pageTrailIndex+1);pageTrail.push(id);pageTrailIndex=pageTrail.length-1;}
+ originalPageNavigation(id);updatePageNavigation();
+};
+function showTrailPage(id){if(!$(id))return;originalPageNavigation(id);updatePageNavigation();}
+function goPageBack(){if(pageTrailIndex<=0)return;pageTrailIndex--;showTrailPage(pageTrail[pageTrailIndex]);}
+function goPageForward(){if(pageTrailIndex>=pageTrail.length-1)return;pageTrailIndex++;showTrailPage(pageTrail[pageTrailIndex]);}
+function goPageHome(){pageTrail=["home"];pageTrailIndex=0;showTrailPage("home");}
+updatePageNavigation();
+
 // اجرای نهایی برای نمایش آمار در همان بارگذاری نخست برنامه
 render();
 $("photoFile").addEventListener("change",e=>{
