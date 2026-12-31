@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -157,11 +156,44 @@ let pendingPhotoData = null;
 state.auditLog = state.auditLog || [];
 function logChange(action,id,detail=""){state.auditLog.push({at:new Date().toISOString(),action,id,detail});if(state.auditLog.length>400)state.auditLog.shift();}
 function refreshStats(){
- const men=people.filter(p=>p.gender==="مرد").length, women=people.filter(p=>p.gender==="زن").length, unknown=people.length-men-women;
- $("statsSummary").innerHTML=`مجموع: ${people.length} · مردان: ${men} · زنان: ${women} · جنسیت نامشخص: ${unknown} · ازدواج‌ها: ${state.marriages.length}`;
- const groups={};people.forEach(p=>{const g=p.generation||"نامشخص";groups[g]=(groups[g]||0)+1});
- const max=Math.max(1,...Object.values(groups));
- $("statsChart").innerHTML=Object.entries(groups).map(([g,n])=>`<div class="statbar"><span>نسل ${esc(g)}</span><div class="statbar-track"><div class="statbar-fill" style="width:${n/max*100}%"></div></div><b>${n}</b></div>`).join("");
+ const total=people.length;
+ const men=people.filter(p=>String(p.gender||"").trim()==="مرد").length;
+ const women=people.filter(p=>String(p.gender||"").trim()==="زن").length;
+ const unknown=Math.max(0,total-men-women);
+ const branchSet=new Set(people.map(p=>String(p.branchCode||"").trim()).filter(Boolean));
+ const marriages=Array.isArray(state.marriages)?state.marriages:[];
+ const linkedMarriagePeople=new Set();
+ marriages.forEach(m=>{if(m.person1Id)linkedMarriagePeople.add(m.person1Id);if(m.person2Id)linkedMarriagePeople.add(m.person2Id)});
+ const parents=people.filter(p=>p.father||p.mother).length;
+ const children=people.filter(p=>p.father||p.mother).length;
+ const generations={};
+ people.forEach(p=>{
+   const raw=p.generation;
+   const key=(raw!==undefined&&raw!==null&&String(raw).trim()!=="")?String(raw):"نامشخص";
+   generations[key]=(generations[key]||0)+1;
+ });
+ const generationKeys=Object.keys(generations).sort((a,b)=>{
+   if(a==="نامشخص")return 1;if(b==="نامشخص")return -1;
+   return Number(a)-Number(b);
+ });
+ const max=Math.max(1,...generationKeys.map(k=>generations[k]));
+ $("statsSummary").innerHTML=`
+ <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:8px 0">
+  <div class="stat"><b>${total}</b>کل اعضای ثبت‌شده</div>
+  <div class="stat"><b>${branchSet.size}</b>شاخه دارای عضو</div>
+  <div class="stat"><b>${men}</b>مرد</div>
+  <div class="stat"><b>${women}</b>زن</div>
+  <div class="stat"><b>${unknown}</b>جنسیت نامشخص</div>
+  <div class="stat"><b>${marriages.length}</b>رکورد ازدواج</div>
+  <div class="stat"><b>${linkedMarriagePeople.size}</b>افراد دارای پیوند ازدواج</div>
+  <div class="stat"><b>${children}</b>افراد دارای حداقل یک والد ثبت‌شده</div>
+ </div>`;
+ $("statsChart").innerHTML=generationKeys.length
+  ? `<h4 style="margin:12px 0 6px">توزیع اعضا بر اساس نسل</h4>`+generationKeys.map(g=>{
+      const n=generations[g],pct=(n/total*100).toFixed(1);
+      return `<div class="statbar"><span>نسل ${esc(g)}</span><div class="statbar-track" title="${pct}%"><div class="statbar-fill" style="width:${n/max*100}%"></div></div><b>${n}</b></div><div class="muted" style="text-align:left;margin-top:-7px">${pct}٪ از کل اعضا</div>`;
+    }).join("")
+  : '<div class="empty">هنوز عضوی ثبت نشده است.</div>';
 }
 function clearAllData(){
  if(!confirm("هشدار: همه اطلاعات این برنامه در این مرورگر پاک می‌شود. ابتدا پشتیبان بگیرید. ادامه؟"))return;
@@ -208,6 +240,8 @@ node=function(p,kind=""){
  return p.id&&p.id!=="ثبت مستقل"?s.replace('class="tree-node','data-person-id="'+esc(p.id)+'" class="tree-node'):s;
 };
 $("treeOutput").addEventListener("click",e=>{const el=e.target.closest("[data-person-id]");if(el)openTree(el.dataset.personId);});
+// اجرای نهایی برای نمایش آمار در همان بارگذاری نخست برنامه
+render();
 $("photoFile").addEventListener("change",e=>{
  const file=e.target.files[0];pendingPhotoData=null;$("photoPreview").textContent="";
  if(!file)return;if(!file.type.startsWith("image/")||file.size>1024*1024){alert("فقط عکس با حجم حداکثر ۱ مگابایت انتخاب کنید.");e.target.value="";return;}
