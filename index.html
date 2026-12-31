@@ -443,7 +443,54 @@ function editPerson(id){
 }
 
 $("cancelEdit").addEventListener("click",clearForm);
+// بخش مدیریت ازدواج‌ها
+if(!Array.isArray(state.marriages)){
+ state.marriages=[];
+}
 
+function addMarriage(personId){
+ const person=findPerson(personId);
+ if(!person)return;
+
+ const spouseInput=prompt(
+  "شناسه همسر ثبت‌شده را وارد کنید؛ اگر پرونده ندارد، نام همسر را بنویسید:"
+ );
+ if(!spouseInput)return;
+
+ const spouse=findPerson(spouseInput.trim());
+
+ if(spouse && spouse.id===person.id){
+  alert("یک شخص نمی‌تواند همسر خودش باشد.");
+  return;
+ }
+
+ const spouseName=spouse?spouse.name:spouseInput.trim();
+
+ const startDate=prompt("تاریخ شروع ازدواج (در صورت اطلاع):","")||"";
+ const endDate=prompt("تاریخ پایان ازدواج (در صورت وجود):","")||"";
+ const status=prompt("وضعیت ازدواج: فعال یا پایان‌یافته","فعال")||"فعال";
+ const notes=prompt("توضیحات ازدواج:","")||"";
+
+ state.marriages.push({
+  id:"M-"+Date.now(),
+  person1Id:person.id,
+  person2Id:spouse?spouse.id:"",
+  spouseName:spouseName,
+  startDate:startDate,
+  endDate:endDate,
+  status:status,
+  notes:notes
+ });
+
+ save();
+ alert("ازدواج با موفقیت ثبت شد.");
+}
+
+function marriagesOf(personId){
+ return state.marriages.filter(m=>
+  m.person1Id===personId || m.person2Id===personId
+ );
+}
 function render(){
  $("count").textContent=people.length;
  $("branchCount").textContent=state.branches.length;
@@ -482,7 +529,22 @@ function render(){
   btn.className="secondary";
   btn.onclick=()=>editPerson(p.id);
 
-  div.append(title,info,parent,btn);
+  const related=marriagesOf(p.id);
+const marriageInfo=document.createElement("small");
+
+marriageInfo.textContent=related.length
+ ? "همسران: "+related.map(m=>{
+    const otherId=m.person1Id===p.id?m.person2Id:m.person1Id;
+    const other=findPerson(otherId);
+    return other?other.name:m.spouseName;
+   }).join("، ")
+ : "همسری ثبت نشده";
+
+const marriageBtn=document.createElement("button");
+marriageBtn.textContent="ثبت ازدواج جدید";
+marriageBtn.onclick=()=>addMarriage(p.id);
+
+div.append(title,info,parent,marriageInfo,btn,marriageBtn);
   host.append(div);
  });
 
