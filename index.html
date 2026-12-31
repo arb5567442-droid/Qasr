@@ -494,7 +494,7 @@ function marriagesOf(personId){
 function render(){
  $("count").textContent=people.length;
  $("branchCount").textContent=state.branches.length;
-
+ $("marriageCount").textContent=state.marriages.length;
  const q=$("search").value.trim().toLowerCase();
  const host=$("people");
  host.innerHTML="";
