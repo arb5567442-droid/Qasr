@@ -49,6 +49,22 @@ button.gold{background:linear-gradient(135deg,#d9bd7d,#bd9649);color:#172b44}but
 @media(max-width:700px){body{font-size:14px}.wrap{margin:10px auto}.head h2{font-size:18px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:10px}.stat b{font-size:21px}header{gap:8px}header button{padding:8px 10px;font-size:12px}}
 
 #securityGate{position:fixed;inset:0;z-index:5000;background:#10233df2;display:none;align-items:center;justify-content:center;padding:18px}#securityGate.show{display:flex}#securityGate .security-panel{width:min(100%,460px);background:#fff;border-radius:18px;padding:22px;box-shadow:0 24px 70px #0006;color:#243247}#securityGate h2{color:#142b49;margin:0 0 8px}#securityGate .security-note{font-size:12px;color:#64748b;line-height:1.9}#securityGate .security-error{color:#b42318;font-size:12px;min-height:22px}
+
+/* جدول جامع و پرونده‌های قابل کلیک */
+.table-wrap{overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:12px;margin-top:12px}
+.members-table{border-collapse:separate;border-spacing:0;min-width:1700px;width:100%;font-size:12px;background:#fff}
+.members-table th{position:sticky;top:0;background:#eaf0f6;color:var(--navy);font-weight:800;padding:10px 8px;border-bottom:2px solid var(--gold);white-space:nowrap}
+.members-table td{padding:9px 8px;border-bottom:1px solid #e8edf2;vertical-align:top;min-width:105px;max-width:220px}
+.members-table tbody tr:hover{background:#fbfaf6}
+.table-person-link{background:transparent;color:#1d5e83;padding:0;border-radius:0;text-decoration:underline;text-align:right;font-weight:700;white-space:normal}
+.table-actions{display:flex;flex-wrap:wrap;gap:4px;min-width:145px}.table-actions button{font-size:11px;padding:5px 8px}
+.profile-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.descendant-groups{display:flex;gap:12px;align-items:flex-start;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.descendant-family{border:1px solid #dce5ee;background:#fff;border-radius:12px;padding:10px;min-width:170px}
+.descendant-pair{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.descendant-kids{display:flex;gap:10px;justify-content:center;align-items:flex-start;flex-wrap:wrap;margin-top:12px}
+.descendant-child{display:flex;flex-direction:column;align-items:center;gap:6px}
+@media(max-width:700px){.table-wrap{margin-left:-6px;margin-right:-6px}.members-table{min-width:1650px}.members-table th,.members-table td{padding:7px}.table-actions{min-width:125px}}
 </style></head>
 <body>
 <header><div><h1>🌳 ریشه خاندان بلیده‌ای</h1><p>سامانه ثبت و نگهداری شجره‌نامه خانوادگی</p></div><button class="no-print" onclick="backup()">دریافت پشتیبان</button></header>
@@ -79,7 +95,7 @@ button.gold{background:linear-gradient(135deg,#d9bd7d,#bd9649);color:#172b44}but
 <div class="field"><label>وضعیت اطلاعات مادر</label><select id="motherStatus"><option>اطلاعات ثبت شده</option><option>فعلاً مشخص نیست</option><option>هویت مشخص است؛ ثبت نشده</option><option>نامعلوم</option></select></div>
 <div class="field"><label>جنسیت</label><select id="gender"><option>نامشخص</option><option>مرد</option><option>زن</option></select></div>
 <div class="field"><label>وضعیت تأهل</label><select id="marital"><option>نامشخص</option><option>مجرد</option><option>متأهل</option><option>مطلقه/مطلق</option><option>بیوه</option></select></div>
-<div class="field"><label>تاریخ تولد</label><input id="birth"></div><div class="field"><label>تاریخ وفات</label><input id="death"></div><div class="field"><label>عکس شخص (حداکثر ۱ مگابایت)</label><input id="photoFile" type="file" accept="image/*"><div id="photoPreview" class="muted"></div></div>
+<div class="field"><label>وضعیت حیات</label><select id="lifeStatus"><option>نامشخص</option><option>زنده</option><option>فوت‌شده</option></select></div><div class="field"><label>تاریخ تولد</label><input id="birth"></div><div class="field"><label>تاریخ وفات</label><input id="death"></div><div class="field"><label>عکس شخص (حداکثر ۱ مگابایت)</label><input id="photoFile" type="file" accept="image/*"><div id="photoPreview" class="muted"></div></div>
 </div>
 <div class="field"><label>یادداشت‌ها</label><textarea id="notes" rows="3"></textarea></div>
 <datalist id="personIds"></datalist>
@@ -93,10 +109,10 @@ button.gold{background:linear-gradient(135deg,#d9bd7d,#bd9649);color:#172b44}but
 <div class="tree-legend no-print"><span class="legend-line"><i></i> نسب والد و فرزند</span><span class="legend-line marriage"><i></i> ازدواج</span><span class="legend-line sibling"><i></i> خواهر و برادر</span></div>
 <div id="treeOutput"><div class="empty">یک عضو را انتخاب کنید و نوع نمایش را مشخص کنید.</div></div></div></section>
 <section id="marriages" class="page"><div class="head"><h2>ازدواج‌ها</h2></div><div class="card"><p class="muted">برای ثبت چند همسر، از فهرست اعضا دکمه «ثبت چند همسر» را بزنید. نام همسر ثبت‌نشده نیز قابل ثبت است و نیازی به ایجاد پرونده جداگانه ندارد.</p><div id="marriageList"></div></div></section>
-<section id="backup" class="page"><div class="head"><h2>پشتیبان‌گیری و بازیابی</h2></div><div class="card"><button class="gold" onclick="backup()">دریافت پشتیبان رمزدار AES-GCM</button><hr><label>انتخاب فایل پشتیبان</label><input type="file" id="restoreFile" accept=".json,application/json"><div class="btns"><button onclick="restore()">بازیابی اطلاعات</button></div></div></section>
+<section id="backup" class="page"><div class="head"><h2>پشتیبان‌گیری و بازیابی</h2></div><div class="card"><button class="gold" onclick="backup()">دریافت پشتیبان رمزدار AES-GCM</button><button class="soft" onclick="changeProgramPassword()">🔐 تغییر رمز برنامه</button><hr><label>انتخاب فایل پشتیبان</label><input type="file" id="restoreFile" accept=".json,application/json"><div class="btns"><button onclick="restore()">بازیابی اطلاعات</button></div></div></section>
 <section id="archive" class="page"><div class="head"><h2>آرشیو تغییرات</h2></div><div class="card" id="auditList"></div></section><section id="printArea" class="page"><div id="profile"></div></section>
 </main></div>
-<div id="marriageModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="marriageTitle"><div class="modal"><h3 id="marriageTitle">ثبت همسران</h3><p id="marriagePersonLabel" class="muted"></p><div class="field"><label for="marriageNames">نام یا شناسه همسران به ترتیب</label><textarea id="marriageNames" rows="3" placeholder="مثلاً: نام همسر اول، نام همسر دوم، نام همسر سوم"></textarea></div><p class="muted">برای همسر ثبت‌شده، شناسه یا نام دقیق او را وارد کنید. برای همسری که هنوز پرونده ندارد، فقط نامش را بنویسید؛ ثبت قبلی لازم نیست. نام‌ها را با ویرگول فارسی یا انگلیسی جدا کنید.</p><div class="grid"><div class="field"><label for="marriageStart">تاریخ شروع (اختیاری)</label><input id="marriageStart" placeholder="مثلاً ۱۳۷۵"></div><div class="field"><label for="marriageStatus">وضعیت ازدواج</label><select id="marriageStatus"><option>فعال</option><option>پایان‌یافته</option><option>نامشخص</option></select></div></div><div class="modal-actions"><button class="gold" type="button" onclick="submitMarriages()">ثبت همسران</button><button class="soft" type="button" onclick="closeMarriageModal()">انصراف</button></div></div></div>
+<div id="marriageModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="marriageTitle"><div class="modal"><h3 id="marriageTitle">افزودن همسر جدید</h3><p id="marriagePersonLabel" class="muted"></p><div class="field"><label for="marriageNames">نام یا شناسه یک همسر</label><input id="marriageNames" placeholder="نام همسر یا شناسه پرونده او"></div><p class="muted">هر ازدواج جداگانه ثبت می‌شود. برای همسر دارای پرونده، شناسه او را وارد کنید؛ در غیر این صورت نام او را بنویسید.</p><div class="grid"><div class="field"><label for="marriageStart">تاریخ شروع (اختیاری)</label><input id="marriageStart" placeholder="مثلاً ۱۳۷۵"></div><div class="field"><label for="marriageStatus">وضعیت ازدواج</label><select id="marriageStatus"><option>فعال</option><option>پایان‌یافته</option><option>نامشخص</option></select></div></div><div class="modal-actions"><button class="gold" type="button" onclick="submitMarriages()">ذخیره ازدواج</button><button class="soft" type="button" onclick="closeMarriageModal()">انصراف</button></div></div></div>
 <div id="securityGate" class="show" role="dialog" aria-modal="true"><div class="security-panel"><h2>🔐 امنیت ریشه خاندان بلیده‌ای</h2><p id="securityIntro" class="security-note">برای حفاظت از اطلاعات خانوادگی، رمز برنامه را وارد کنید.</p><div class="field"><label for="securityPassword">رمز عبور</label><input id="securityPassword" type="password" autocomplete="current-password" minlength="12" placeholder="حداقل ۱۲ نویسه"></div><div class="field" id="securityConfirmWrap" style="display:none"><label for="securityConfirm">تکرار رمز عبور</label><input id="securityConfirm" type="password" autocomplete="new-password" minlength="12"></div><p class="security-note" id="securityWarning">اطلاعات فقط روی همین دستگاه رمزنگاری می‌شود. رمز را در جای امن نگه دارید؛ بازیابی رمز ممکن نیست.</p><p id="securityError" class="security-error"></p><button class="gold" id="securityAction" type="button" style="width:100%">باز کردن برنامه</button></div></div>
 <script>
 "use strict";
@@ -117,7 +133,7 @@ $("personForm").addEventListener("submit",e=>{e.preventDefault();let id=$("editI
 let data={name:$("name").value.trim(),father:f?.id||"",mother:m?.id||"",fatherStatus:$("fatherStatus").value,motherStatus:$("motherStatus").value,gender:$("gender").value,marital:$("marital").value,birth:$("birth").value.trim(),death:$("death").value.trim(),notes:$("notes").value.trim()};
 if(id){Object.assign(find(id),data)}else{let branch=f?.branchCode||codeFor((state.counters.branch||0)+1);if(!f){state.counters.branch=(state.counters.branch||0)+1;branch=codeFor(state.counters.branch);state.branches.push({id:"branch-"+state.counters.branch,code:branch})}let generation=f?Number(f.generation||1)+1:1;people.push({id:newId(branch,generation),...data,branchCode:branch,generation,spouses:[]})}
 save();resetForm();page("people")});
-function edit(id){let p=find(id);if(!p)return;$("editId").value=p.id;$("formHeading").textContent="ویرایش پرونده "+p.id;["name","father","mother","fatherStatus","motherStatus","gender","marital","birth","death","notes"].forEach(k=>$(k).value=p[k]??(k.endsWith("Status")?"اطلاعات ثبت شده":""));page("form")}
+function edit(id){let p=find(id);if(!p)return;$("editId").value=p.id;$("formHeading").textContent="ویرایش پرونده "+p.id;["name","father","mother","fatherStatus","motherStatus","gender","marital","birth","death","notes"].forEach(k=>$(k).value=p[k]??(k.endsWith("Status")?"اطلاعات ثبت شده":""));$("lifeStatus").value=p.death?"فوت‌شده":(p.lifeStatus||"نامشخص");page("form")}
 let marriageTargetId="";
 function addMarriages(id){const p=find(id);if(!p)return;marriageTargetId=id;$("marriagePersonLabel").textContent="برای ثبت همسرانِ "+p.name+" ("+p.id+")";$("marriageNames").value="";$("marriageStart").value="";$("marriageStatus").value="فعال";$("marriageModal").classList.add("show");setTimeout(()=>$ ("marriageNames").focus(),50)}
 function closeMarriageModal(){$("marriageModal").classList.remove("show");marriageTargetId=""}
@@ -312,4 +328,202 @@ $("securityAction").addEventListener("click",securityStart);
 window.addEventListener("pagehide",()=>{if(securityEnabled){secureSaveChain.then(()=>{});}});
 (function initSecurity(){const stored=localStorage.getItem(SECURE_KEY);if(stored){securityEnabled=false;showGate(false)}else{showGate(true);$("securityIntro").textContent="نسخه قدیمی اطلاعات پیدا شد. رمز جدید بسازید؛ پیش از حذف نسخه بدون رمز، پشتیبان رمزدار دانلود می‌شود."}})();
 
+
+/* اصلاحات تکمیلی نسخه ۲ */
+let marriageEditId="";
+function personLink(p){return p?`<button type="button" class="table-person-link" onclick="profile('${esc(p.id)}')">${esc(p.name||"بدون نام")}</button>`:"—"}
+function namesOf(list){return list.length?list.map(x=>personLink(x)).join("، "):"—"}
+function siblingSets(p){
+ const sib=siblingsOf(p);
+ return {brothers:sib.filter(x=>x.gender==="مرد"),sisters:sib.filter(x=>x.gender==="زن"),
+  halfBrothers:sib.filter(x=>x.gender==="مرد"&&p.father&&p.mother&&x.father!==p.father&&x.mother!==p.mother),
+  halfSisters:sib.filter(x=>x.gender==="زن"&&p.father&&p.mother&&x.father!==p.father&&x.mother!==p.mother)};
+}
+function siblingNamesByType(p,gender){
+ const sib=siblingsOf(p).filter(x=>x.gender===gender);
+ const full=sib.filter(x=>p.father&&p.mother&&x.father===p.father&&x.mother===p.mother);
+ const half=sib.filter(x=>!full.includes(x));
+ return `تنی: ${namesOf(full)}<br>ناتنی: ${namesOf(half)}`;
+}
+function marriageChildren(m,p){
+ const other=spouseOfMarriage(m,p.id);
+ if(other.id!=="ثبت مستقل")return childrenOfPair(p.id,other.id);
+ return people.filter(x=>(x.father===p.id||x.mother===p.id)&&!(x.father&&x.mother));
+}
+function renderPeopleTable(){
+ const host=$("peopleList"); if(!host)return;
+ const q=($("search")?.value||"").trim().toLocaleLowerCase("fa");
+ const rows=people.filter(p=>{
+  const f=find(p.father),m=find(p.mother),ms=spouses(p.id);
+  const text=[p.id,p.name,f?.name,m?.name,...ms.map(x=>find(x.person1Id===p.id?x.person2Id:x.person1Id)?.name||x.spouseName)].join(" ").toLocaleLowerCase("fa");
+  return text.includes(q);
+ });
+ host.innerHTML=`<div class="table-wrap"><table class="members-table"><thead><tr>
+ <th>ردیف</th><th>شناسه</th><th>نام و نام خانوادگی</th><th>نام پدر</th><th>نام مادر</th>
+ <th>همسر اول</th><th>همسر دوم</th><th>همسر سوم</th><th>فرزندان همسر اول</th><th>فرزندان همسر دوم</th><th>فرزندان همسر سوم</th>
+ <th>برادران تنی و ناتنی</th><th>خواهران تنی و ناتنی</th><th>نسل و شاخه</th><th>وضعیت</th><th>عملیات</th>
+ </tr></thead><tbody>${rows.map((p,i)=>{
+  const f=find(p.father),m=find(p.mother),ms=spouses(p.id),ss=ms.map(x=>find(x.person1Id===p.id?x.person2Id:x.person1Id)||{name:x.spouseName});
+  const sib=siblingsOf(p),bro=sib.filter(x=>x.gender==="مرد"),sis=sib.filter(x=>x.gender==="زن");
+  const childCols=[0,1,2].map(n=>ms[n]?namesOf(marriageChildren(ms[n],p)):"—");
+  const status=p.death?"فوت‌شده":(p.lifeStatus||"نامشخص");
+  return `<tr><td>${i+1}</td><td>${esc(p.id)}</td><td>${personLink(p)}</td><td>${personLink(f)}</td><td>${personLink(m)}</td>
+   <td>${ss[0]?personLink(ss[0]):"—"}</td><td>${ss[1]?personLink(ss[1]):"—"}</td><td>${ss[2]?personLink(ss[2]):"—"}</td>
+   ${childCols.map(x=>`<td>${x}</td>`).join("")}<td>${siblingNamesByType(p,"مرد")}</td><td>${siblingNamesByType(p,"زن")}</td>
+   <td>نسل ${esc(p.generation||"—")} · شاخه ${esc(p.branchCode||"—")}</td><td>${esc(status)}</td>
+   <td><div class="table-actions"><button class="soft" onclick="profile('${esc(p.id)}')">پرونده</button><button class="gold" onclick="edit('${esc(p.id)}')">ویرایش</button><button class="danger" onclick="deletePerson('${esc(p.id)}')">حذف</button><button class="soft" onclick="addMarriages('${esc(p.id)}')">افزودن همسر</button></div></td></tr>`;
+ }).join("")||`<tr><td colspan="16" class="empty">عضوی یافت نشد.</td></tr>`}</tbody></table></div>`;
+}
+const baseRenderForFix=render;
+render=function(){baseRenderForFix();renderPeopleTable();};
+function profile(id){
+ const p=find(id);if(!p)return;
+ const f=find(p.father),m=find(p.mother),ms=spouses(id),kids=people.filter(x=>x.father===id||x.mother===id),sib=siblingsOf(p);
+ $("profile").innerHTML=`<div class="profile-actions no-print"><button class="gold" onclick="edit('${esc(p.id)}')">ویرایش پرونده</button><button class="soft" onclick="window.print()">چاپ پرونده</button><button class="soft" onclick="page('people')">بازگشت به فهرست</button></div>
+ <h1>پرونده خانوادگی: ${esc(p.name)}</h1><p>شناسه: ${esc(p.id)} | شاخه: ${esc(p.branchCode||"—")} | نسل: ${esc(p.generation||"—")}</p><hr>
+ <h3>اطلاعات فردی</h3><p>جنسیت: ${esc(p.gender||"نامشخص")} | وضعیت تأهل: ${esc(p.marital||"نامشخص")} | وضعیت حیات: ${esc(p.death?"فوت‌شده":p.lifeStatus||"نامشخص")}</p><p>تولد: ${esc(p.birth||"ثبت نشده")} | وفات: ${esc(p.death||"ثبت نشده")}</p>
+ <h3>والدین</h3><p>پدر: ${personLink(f)||esc(p.fatherStatus||"ثبت نشده")} | مادر: ${personLink(m)||esc(p.motherStatus||"ثبت نشده")}</p>
+ <h3>همسران و فرزندان هر ازدواج</h3>${ms.map((x,i)=>{const sp=spouseOfMarriage(x,id),ch=marriageChildren(x,p);return `<section class="member"><b>همسر شماره ${i+1}: ${sp.id!=="ثبت مستقل"?personLink(sp):esc(sp.name)}</b><p>وضعیت: ${esc(x.status||"نامشخص")} · تاریخ شروع: ${esc(x.startDate||"ثبت نشده")} · تاریخ پایان: ${esc(x.endDate||"ثبت نشده")}</p><p>فرزندان: ${namesOf(ch)}</p><div class="btns no-print"><button class="soft" onclick="editMarriageByIndex(${state.marriages.indexOf(x)})">ویرایش ازدواج</button><button class="gold" onclick="addChildToMarriage('${esc(x.id)}')">افزودن فرزند این ازدواج</button></div></section>`}).join("")||"<p>ازدواجی ثبت نشده است.</p>"}
+ <h3>فرزندان</h3><p>${namesOf(kids)}</p><h3>برادران و خواهران</h3><p>برادران: ${namesOf(sib.filter(x=>x.gender==="مرد"))}</p><p>خواهران: ${namesOf(sib.filter(x=>x.gender==="زن"))}</p><h3>یادداشت‌ها</h3><p>${esc(p.notes||"—")}</p>`;
+ page("printArea");
+}
+function addMarriages(id){
+ const p=find(id);if(!p)return;marriageTargetId=id;marriageEditId="";
+ $("marriageTitle").textContent="افزودن همسر جدید";$("marriagePersonLabel").textContent="ثبت یک همسر برای "+p.name+" ("+p.id+")";
+ $("marriageNames").value="";$("marriageStart").value="";$("marriageStatus").value="فعال";
+ $("marriageNames").placeholder="نام همسر یا شناسه پرونده او";$("marriageNames").setAttribute("maxlength","160");
+ $("marriageModal").classList.add("show");setTimeout(()=>$("marriageNames").focus(),50);
+}
+function submitMarriages(){
+ const p=find(marriageTargetId);if(!p){closeMarriageModal();return}
+ const val=$("marriageNames").value.trim();if(!val)return alert("نام یا شناسه همسر را وارد کنید.");
+ let spouse=find(val);if(!spouse){const matches=people.filter(x=>x.name.trim().toLocaleLowerCase("fa")===val.toLocaleLowerCase("fa"));if(matches.length===1)spouse=matches[0];if(matches.length>1)return alert("این نام تکراری است؛ شناسه دقیق شخص را وارد کنید.");}
+ if(spouse?.id===p.id)return alert("شخص نمی‌تواند همسر خودش باشد.");
+ const start=$("marriageStart").value.trim(),status=$("marriageStatus").value;
+ if(marriageEditId){
+  const m=state.marriages.find(x=>x.id===marriageEditId);if(!m)return;
+  const duplicate=state.marriages.some(x=>x!==m&&((spouse&&x.person1Id===m.person1Id&&x.person2Id===spouse.id)||(spouse&&x.person1Id===spouse.id&&x.person2Id===m.person1Id)));
+  if(duplicate)return alert("این ازدواج قبلاً ثبت شده است.");
+  m.person2Id=spouse?.id||"";m.spouseName=spouse?.name||val;m.startDate=start;m.status=status;
+  logChange("ویرایش همسر",p.id,m.spouseName);
+ }else{
+  const duplicate=state.marriages.some(x=>(x.person1Id===p.id&&((spouse&&x.person2Id===spouse.id)||(!spouse&&!x.person2Id&&x.spouseName===val)))||(spouse&&x.person1Id===spouse.id&&x.person2Id===p.id));
+  if(duplicate)return alert("این همسر قبلاً ثبت شده است.");
+  state.marriages.push({id:"M-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),person1Id:p.id,person2Id:spouse?.id||"",spouseName:spouse?.name||val,order:state.marriages.filter(x=>x.person1Id===p.id).length+1,startDate:start,endDate:"",status,notes:""});
+  logChange("افزودن همسر",p.id,spouse?.name||val);
+ }
+ save();closeMarriageModal();
+}
+function editMarriageByIndex(i){
+ const m=state.marriages[i];if(!m)return;marriageTargetId=m.person1Id;marriageEditId=m.id;
+ $("marriageTitle").textContent="ویرایش اطلاعات همسر";$("marriagePersonLabel").textContent="ویرایش همسرِ "+(find(m.person1Id)?.name||"—");
+ $("marriageNames").value=m.person2Id?(find(m.person2Id)?.id||m.person2Id):(m.spouseName||"");
+ $("marriageStart").value=m.startDate||"";$("marriageStatus").value=m.status||"نامشخص";
+ $("marriageModal").classList.add("show");
+}
+function addChildToMarriage(mid){
+ const m=state.marriages.find(x=>x.id===mid);if(!m)return;
+ const a=find(m.person1Id),b=find(m.person2Id);if(!a)return;
+ resetForm();
+ const father=a.gender==="مرد"?a:b?.gender==="مرد"?b:null;
+ const mother=a.gender==="زن"?a:b?.gender==="زن"?b:null;
+ $("father").value=father?.id||"";$("mother").value=mother?.id||"";
+ $("fatherStatus").value=father?"اطلاعات ثبت شده":"فعلاً مشخص نیست";
+ $("motherStatus").value=mother?"اطلاعات ثبت شده":"فعلاً مشخص نیست";
+ $("formHeading").textContent="ثبت فرزند ازدواج با "+(b?.name||m.spouseName||"همسر ثبت‌نشده");
+ page("form");$("name").focus();
+}
+function deletePerson(id){
+ const p=find(id);if(!p)return;
+ const children=people.filter(x=>x.father===id||x.mother===id);
+ let childAction="unlink";
+ if(children.length){
+  const answer=prompt(`«${p.name}» دارای ${children.length} فرزند ثبت‌شده است.\nبرای نگهداری فرزندان و حذف پیوند والدینی، عدد ۱ را وارد کنید.\nبرای حذف پرونده این شخص و تمام فرزندان و نسل‌های زیرمجموعه، عدد ۲ را وارد کنید.\nبرای انصراف، لغو را بزنید.`);
+  if(answer===null)return;
+  if(answer.trim()==="2")childAction="cascade";else if(answer.trim()!=="1")return alert("گزینه معتبر نیست؛ حذف انجام نشد.");
+ }
+ if(!confirm(`پرونده «${p.name}» و پیوندهای ازدواج او حذف شود؟`))return;
+ let removeIds=new Set([id]);
+ if(childAction==="cascade"){
+  let changed=true;while(changed){changed=false;people.forEach(x=>{if((removeIds.has(x.father)||removeIds.has(x.mother))&&!removeIds.has(x.id)){removeIds.add(x.id);changed=true}})}
+ }
+ people.forEach(x=>{if(!removeIds.has(x.id)){if(removeIds.has(x.father)){x.father="";x.fatherStatus="هویت مشخص است؛ ثبت نشده"}if(removeIds.has(x.mother)){x.mother="";x.motherStatus="هویت مشخص است؛ ثبت نشده"}}});
+ state.marriages=state.marriages.filter(m=>!removeIds.has(m.person1Id)&&!removeIds.has(m.person2Id));
+ state.people=people.filter(x=>!removeIds.has(x.id));people=state.people;
+ logChange("حذف پرونده",id,p.name+(removeIds.size>1?`؛ ${removeIds.size-1} نسل وابسته نیز حذف شد`:""));
+ save();page("people");
+}
+function edit(id){let p=find(id);if(!p)return;$("editId").value=p.id;$("formHeading").textContent="ویرایش پرونده "+p.id;["name","father","mother","fatherStatus","motherStatus","gender","marital","birth","death","notes"].forEach(k=>$(k).value=p[k]??(k.endsWith("Status")?"اطلاعات ثبت شده":""));$("lifeStatus").value=p.death?"فوت‌شده":(p.lifeStatus||"نامشخص");page("form")}
+function drawMarriages(){
+ const h=$("marriageList");
+ h.innerHTML=state.marriages.map((m,i)=>{const a=find(m.person1Id),b=find(m.person2Id);return `<div class="member"><b>${personLink(a)} ♡ ${b?personLink(b):esc(m.spouseName||"همسر ثبت‌نشده")}</b><p class="muted">همسر شماره ${esc(m.order||i+1)} · وضعیت: ${esc(m.status||"نامشخص")} · شروع: ${esc(m.startDate||"ثبت نشده")}</p><div class="btns"><button class="soft" onclick="editMarriageByIndex(${i})">ویرایش اطلاعات همسر</button><button class="gold" onclick="addChildToMarriage('${esc(m.id)}')">افزودن فرزند این ازدواج</button><button class="danger" onclick="deleteMarriageByIndex(${i})">حذف ازدواج</button></div></div>`}).join("")||'<div class="empty">ازدواجی ثبت نشده است.</div>';
+}
+function changeProgramPassword(){
+ if(!securityEnabled||!sessionPassword||!sessionKey)return alert("ابتدا قفل امنیتی را باز کنید.");
+ const oldPass=prompt("برای تأیید، رمز فعلی را وارد کنید:");if(oldPass===null)return;
+ const newPass=prompt("رمز جدید را وارد کنید (حداقل ۱۲ نویسه):");if(newPass===null)return;
+ if(newPass.length<12)return alert("رمز جدید باید حداقل ۱۲ نویسه داشته باشد.");
+ const confirmPass=prompt("رمز جدید را دوباره وارد کنید:");if(confirmPass===null)return;
+ if(newPass!==confirmPass)return alert("تکرار رمز جدید یکسان نیست.");
+ (async()=>{
+  try{
+   await secureSaveChain;
+   const current=JSON.parse(localStorage.getItem(SECURE_KEY)||"null");
+   await openEnvelope(current,oldPass);
+   const env=await makeEnvelope(state,newPass);
+   localStorage.setItem(SECURE_KEY,JSON.stringify(env));
+   activeSalt=env.salt;sessionKey=await deriveKey(newPass,unb64(env.salt));sessionPassword=newPass;
+   alert("رمز برنامه با موفقیت تغییر کرد. رمز جدید را در جای امن نگه دارید.");
+  }catch(e){alert("رمز فعلی نادرست است یا تغییر رمز انجام نشد. اطلاعات قبلی حفظ شده است.")}
+ })();
+}
+function renderTreeDescendants(p,depth=0,seen=new Set()){
+ if(!p||depth>5||seen.has(p.id))return "";
+ const next=new Set(seen);next.add(p.id);
+ const ms=spouses(p.id),groups=[];
+ ms.forEach((m,i)=>{const sp=spouseOfMarriage(m,p.id),kids=marriageChildren(m,p);groups.push({sp,kids,order:m.order||i+1})});
+ const assigned=new Set(groups.flatMap(g=>g.kids.map(x=>x.id)));
+ const rest=people.filter(x=>(x.father===p.id||x.mother===p.id)&&!assigned.has(x.id));
+ if(rest.length)groups.push({sp:null,kids:rest,order:groups.length+1});
+ if(!groups.length)return "";
+ return `<div class="descendant-groups">${groups.map(g=>`<div class="descendant-family"><div class="descendant-pair">${g.sp?node(g.sp,"spouse"):""}<span class="tree-subtitle">ازدواج ${g.order}</span></div><div class="descendant-kids">${g.kids.map(k=>`<div class="descendant-child">${node(k)}${renderTreeDescendants(k,depth+1,next)}</div>`).join("")||'<span class="muted">فرزندی ثبت نشده</span>'}</div></div>`).join("")}</div>`;
+}
+const previousDrawTree=drawTree;
+drawTree=function(){
+ previousDrawTree();
+ const p=find($("treePerson").value);if(!p)return;
+ const mode=$("treeMode").value;
+ if(["tree","vertical","both"].includes(mode)){
+  const out=$("treeOutput"),full=renderTreeDescendants(p);
+  const focusSection=out.querySelector(".tree-stage");
+  if(focusSection&&full)focusSection.insertAdjacentHTML("beforeend",`<div class="tree-subtitle">نسل‌های بعدی و خانواده فرزندان</div>${full}`);
+ }
+};
+function closeMarriageModal(){ $("marriageModal").classList.remove("show");marriageTargetId="";marriageEditId="";}
+function refreshStats(){
+ const total=people.length,men=people.filter(p=>p.gender==="مرد").length,women=people.filter(p=>p.gender==="زن").length;
+ const unregisteredWives=new Set();
+ state.marriages.forEach(m=>{const a=find(m.person1Id),b=find(m.person2Id);if(!b&&a?.gender==="مرد"&&m.spouseName)unregisteredWives.add(m.id);if(!a&&b?.gender==="مرد"&&m.spouseName)unregisteredWives.add(m.id)});
+ const womenTotal=women+unregisteredWives.size,unknown=Math.max(0,total-men-women);
+ const branchCounts={};people.forEach(p=>{const k=p.branchCode||"نامشخص";branchCounts[k]=(branchCounts[k]||0)+1});
+ const gens={};people.forEach(p=>{const k=p.generation||"نامشخص";gens[k]=(gens[k]||0)+1});
+ const marriagePeople=new Set();state.marriages.forEach(m=>{if(m.person1Id)marriagePeople.add(m.person1Id);if(m.person2Id)marriagePeople.add(m.person2Id)});
+ const pct=n=>total?Math.round(n/total*100):0;
+ $("statsSummary").innerHTML=`<div class="stats"><div class="stat"><b>${total}</b>کل اعضای ثبت‌شده</div><div class="stat"><b>${men}</b>مردان ثبت‌شده</div><div class="stat"><b>${womenTotal}</b>زنان شامل همسران ثبت‌نشده</div><div class="stat"><b>${state.marriages.length}</b>ازدواج‌ها</div><div class="stat"><b>${branchCounts&&Object.keys(branchCounts).length}</b>شاخه‌ها</div><div class="stat"><b>${marriagePeople.size}</b>دارای پیوند ازدواج</div></div>`;
+ $("statsChart").innerHTML=`<div class="stats-extra-title">توزیع نسل‌ها</div>${Object.keys(gens).map(g=>`<div class="statbar"><span>نسل ${esc(g)}</span><div class="statbar-track"><div class="statbar-fill" style="width:${total?gens[g]/total*100:0}%"></div></div><b>${gens[g]}</b></div>`).join("")}`;
+}
+
+
+// نگهداری وضعیت حیات و کنترل سازگاری تاریخ وفات
+$("personForm").addEventListener("submit",()=>{
+ const id=$("editId").value, selected=$("lifeStatus")?.value||"نامشخص", death=$("death").value.trim();
+ setTimeout(()=>{
+  const p=find(id||people[people.length-1]?.id);if(!p)return;
+  p.lifeStatus=death?"فوت‌شده":selected;
+  if(p.lifeStatus==="فوت‌شده"&&!death)alert("وضعیت «فوت‌شده» ثبت شد؛ تاریخ وفات هنوز وارد نشده است.");
+  if(p.lifeStatus==="زنده"&&death)alert("تاریخ وفات وارد شده است؛ وضعیت حیات به «فوت‌شده» اصلاح شد.");
+  logChange("به‌روزرسانی وضعیت حیات",p.id,p.lifeStatus);save();
+ },0);
+},{capture:true});
+render();
 </script></body></html>
